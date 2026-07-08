@@ -98,12 +98,46 @@ function renderBoard(){
 
 function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+let currentViewIndex = null;
+
 function openView(i){
+  currentViewIndex = i;
   const m = memories[i];
   document.getElementById('viewImg').src = m.url;
   document.getElementById('viewCap').textContent = m.caption || '';
   document.getElementById('viewDate').textContent = m.fecha ? new Date(m.fecha+'T00:00:00').toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'}) : '';
   showModal('viewModal');
+}
+
+async function deleteCurrentMemory(){
+  if (currentViewIndex === null) return;
+  const m = memories[currentViewIndex];
+  if (!confirm('¿Seguro que quieres eliminar este recuerdo? No se puede deshacer 💔')) return;
+
+  try{
+    if (sb){
+      // borra la fila de la tabla
+      if (m.id){
+        const { error: delRowErr } = await sb.from(TABLE).delete().eq('id', m.id);
+        if (delRowErr) throw delRowErr;
+      }
+      // intenta borrar también el archivo del storage
+      const marker = `/public/${BUCKET}/`;
+      const idx = m.url.indexOf(marker);
+      if (idx !== -1){
+        const path = m.url.substring(idx + marker.length);
+        await sb.storage.from(BUCKET).remove([path]);
+      }
+    } else {
+      memories.splice(currentViewIndex, 1);
+      localStorage.setItem('demo_memories', JSON.stringify(memories));
+    }
+    closeModal('viewModal');
+    await loadMemories();
+  } catch(err){
+    console.error(err);
+    alert('No se pudo eliminar. Revisa que tengas permiso de DELETE en Supabase.');
+  }
 }
 
 /* ---------- Subida ---------- */
