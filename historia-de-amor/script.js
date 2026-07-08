@@ -116,17 +116,16 @@ async function deleteCurrentMemory(){
 
   try{
     if (sb){
-      // borra la fila de la tabla
-      if (m.id){
-        const { error: delRowErr } = await sb.from(TABLE).delete().eq('id', m.id);
-        if (delRowErr) throw delRowErr;
-      }
-      // intenta borrar también el archivo del storage
       const marker = `/public/${BUCKET}/`;
       const idx = m.url.indexOf(marker);
       if (idx !== -1){
         const path = m.url.substring(idx + marker.length);
-        await sb.storage.from(BUCKET).remove([path]);
+        const { error: delFileErr } = await sb.storage.from(BUCKET).remove([path]);
+        if (delFileErr) console.warn('No se pudo borrar el archivo:', delFileErr);
+      }
+      if (m.id){
+        const { error: delRowErr } = await sb.from(TABLE).delete().eq('id', m.id);
+        if (delRowErr) throw delRowErr;
       }
     } else {
       memories.splice(currentViewIndex, 1);
@@ -136,7 +135,7 @@ async function deleteCurrentMemory(){
     await loadMemories();
   } catch(err){
     console.error(err);
-    alert('No se pudo eliminar. Revisa que tengas permiso de DELETE en Supabase.');
+    alert('No se pudo eliminar: ' + (err.message || JSON.stringify(err)));
   }
 }
 
