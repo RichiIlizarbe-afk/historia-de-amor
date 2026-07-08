@@ -14,7 +14,7 @@ const SUPABASE_URL = 'https://yybwbukglyequejpaqax.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_rW-SuNUpLwUR-v7RyoWIEg_IGd-7Y1X';
 const BUCKET = 'fotos-recuerdos';
 const TABLE = 'recuerdos';
-const MAX_PHOTOS = 50;
+const MAX_PHOTOS = 1000;
 const LOCK_PASSWORD = '12345'; // <-- cambia esto por su clave secreta
 const DEFAULT_MUSIC = 'musica/nuestra-cancion.mp3'; // <-- tu canción, ya guardada en la carpeta musica
 
